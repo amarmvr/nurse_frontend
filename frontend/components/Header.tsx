@@ -12,6 +12,7 @@ interface Props {
   onRightPress?: () => void;
   rightBadge?: number;
   centered?: boolean;
+  fallbackHref?: string;
 }
 
 export const Header: React.FC<Props> = ({
@@ -22,14 +23,22 @@ export const Header: React.FC<Props> = ({
   onRightPress,
   rightBadge,
   centered = true,
+  fallbackHref = '/(family)/dashboard',
 }) => {
   const router = useRouter();
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace(fallbackHref as any);
+    }
+  };
   return (
     <View style={styles.wrap}>
       {showBack ? (
         <TouchableOpacity
           style={styles.iconBtn}
-          onPress={() => router.back()}
+          onPress={handleBack}
           testID="header-back"
         >
           <Ionicons name="chevron-back" size={22} color={Colors.textPrimary} />

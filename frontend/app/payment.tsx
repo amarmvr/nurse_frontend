@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+// SafeAreaView reused for sticky bar bottom inset
 import { Ionicons, MaterialCommunityIcons, FontAwesome5 } from '@expo/vector-icons';
 import { Header } from '../components/Header';
 import { GradientButton } from '../components/GradientButton';
@@ -127,14 +128,14 @@ export default function Payment() {
         </View>
       </ScrollView>
 
-      <View style={styles.stickyBar}>
+      <SafeAreaView style={styles.stickyBar} edges={['bottom']}>
         <GradientButton
           title={`Pay ₹${draft?.netCost || 0}`}
           loading={processing}
           onPress={pay}
           testID="pay-btn"
         />
-      </View>
+      </SafeAreaView>
     </SafeAreaView>
   );
 }

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
+// SafeAreaView reused for sticky bar bottom inset
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Header } from '../../components/Header';
 import { GradientButton } from '../../components/GradientButton';
@@ -211,7 +212,7 @@ export default function ClinicalDocumentation() {
         )}
       </ScrollView>
 
-      <View style={styles.stickyBar}>
+      <SafeAreaView style={styles.stickyBar} edges={['bottom']}>
         {step > 0 && (
           <TouchableOpacity
             style={styles.backBtn}
@@ -228,7 +229,7 @@ export default function ClinicalDocumentation() {
             testID="step-next-btn"
           />
         </View>
-      </View>
+      </SafeAreaView>
     </SafeAreaView>
   );
 }

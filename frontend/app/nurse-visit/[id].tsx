@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
+// SafeAreaView reused for sticky bar bottom inset
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Header } from '../../components/Header';
 import { GradientButton } from '../../components/GradientButton';
@@ -114,7 +115,7 @@ export default function NurseVisitDetails() {
         </TouchableOpacity>
       </ScrollView>
 
-      <View style={styles.stickyBar}>
+      <SafeAreaView style={styles.stickyBar} edges={['bottom']}>
         {isCompleted ? (
           <GradientButton
             title="View care notes"
@@ -136,7 +137,7 @@ export default function NurseVisitDetails() {
             testID="start-visit-btn"
           />
         )}
-      </View>
+      </SafeAreaView>
     </SafeAreaView>
   );
 }

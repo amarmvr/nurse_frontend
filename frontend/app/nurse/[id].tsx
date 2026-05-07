@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
+// SafeAreaView reused for sticky bar bottom inset
 import { FontAwesome5, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Colors, Radius, Shadows, Spacing, Typography } from '../../constants/theme';
 import { NURSES, REVIEWS } from '../../mock-data/nurses';
@@ -128,7 +129,7 @@ export default function NurseProfile() {
       </ScrollView>
 
       {/* Sticky CTA */}
-      <View style={styles.stickyBar}>
+      <SafeAreaView style={styles.stickyBar} edges={['bottom']}>
         <View style={{ flex: 1 }}>
           <Text style={styles.priceLabel}>Starting at</Text>
           <Text style={styles.price}>
@@ -143,7 +144,7 @@ export default function NurseProfile() {
           style={{ paddingHorizontal: 28 }}
           testID="book-slot-btn"
         />
-      </View>
+      </SafeAreaView>
     </SafeAreaView>
   );
 }

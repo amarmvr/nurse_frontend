@@ -165,9 +165,9 @@ export default function Booking() {
         </View>
       </ScrollView>
 
-      <View style={styles.stickyBar}>
+      <SafeAreaView style={styles.stickyBar} edges={['bottom']}>
         <GradientButton title={`Pay ₹${total}`} onPress={next} testID="proceed-payment-btn" />
-      </View>
+      </SafeAreaView>
     </SafeAreaView>
   );
 }
