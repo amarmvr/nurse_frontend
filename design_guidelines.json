@@ -1,0 +1,151 @@
+{
+  "theme": "LIGHT",
+  "archetype": "1 - Organic & Earthy (Adapted for Modern Healthcare)",
+  "rationale": "Medical and home nursing apps require absolute trust, warmth, and clarity. The light theme with a soft white/gray background ensures clinical cleanliness, while the primary blue/teal gradients provide professional authority. The accent orange adds a necessary 'human' warmth, echoing the logo's 'embracing hand'.",
+  "colors": {
+    "primary_gradient": ["#1E88E5", "#0D47A1"],
+    "teal_dashboard_gradient": ["#00BCD4", "#0097A7"],
+    "accent_orange": "#F59E0B",
+    "soft_banner_gradient": ["#F0F9FF", "#E0F2FE"],
+    "background": {
+      "app": "#F9FAFB",
+      "surface": "#FFFFFF",
+      "surface_alt": "#F3F4F6"
+    },
+    "text": {
+      "primary": "#111827",
+      "secondary": "#4B5563",
+      "tertiary": "#9CA3AF",
+      "inverse": "#FFFFFF"
+    },
+    "semantic": {
+      "success": "#10B981",
+      "warning": "#F59E0B",
+      "error": "#EF4444",
+      "info": "#3B82F6"
+    },
+    "status_badges": {
+      "scheduled": { "bg": "#FEF3C7", "text": "#D97706" },
+      "active": { "bg": "#DBEAFE", "text": "#1D4ED8" },
+      "completed": { "bg": "#D1FAE5", "text": "#047857" },
+      "cancelled": { "bg": "#FEE2E2", "text": "#B91C1C" }
+    }
+  },
+  "typography": {
+    "rules": "Avoid Inter. Use expressive fonts to remove the sterile clinical feel.",
+    "font_family": {
+      "heading": "Plus Jakarta Sans",
+      "body": "Manrope"
+    },
+    "scale": {
+      "h1": { "size": "32px", "weight": "800", "tracking": "-0.02em", "lineHeight": "40px" },
+      "h2": { "size": "24px", "weight": "700", "tracking": "-0.01em", "lineHeight": "32px" },
+      "h3": { "size": "18px", "weight": "600", "tracking": "normal", "lineHeight": "28px" },
+      "body": { "size": "16px", "weight": "400", "tracking": "normal", "lineHeight": "24px" },
+      "caption": { "size": "12px", "weight": "600", "tracking": "0.05em", "lineHeight": "16px", "textTransform": "uppercase" }
+    }
+  },
+  "spacing_and_layout": {
+    "system": "8pt Grid System",
+    "padding": {
+      "screen": "24px",
+      "card_internal": "20px",
+      "section_gap": "32px",
+      "element_gap": "16px"
+    },
+    "border_radius": {
+      "card": "20px",
+      "button": "16px",
+      "image": "16px",
+      "badge": "999px"
+    },
+    "shadows": {
+      "soft_card": "0px 4px 20px rgba(0, 0, 0, 0.05)",
+      "floating_cta": "0px 8px 30px rgba(30, 136, 229, 0.25)",
+      "header": "0px 2px 10px rgba(0, 0, 0, 0.03)"
+    }
+  },
+  "components": {
+    "GradientButton": "Primary CTA. Uses primary_gradient. Radius: 16px. Shadow: floating_cta. Text: inverse, Plus Jakarta Sans, Bold.",
+    "NurseCard": "Surface: White. Radius: 20px. Shadow: soft_card. Contains avatar (left), name (h3), rating (star icon), specialization. Right-aligned outline button for 'View'.",
+    "BookingCard": "Summary of care package. Light background (surface_alt) or white with subtle 1px border. Clean row layout for date/time and cost breakdown.",
+    "StatsCard": "Used in Dashboard hero. Uses teal_dashboard_gradient. Text: inverse. Layout: Big numeric value (h1) + descriptive caption. Soft inner glow effect.",
+    "OTPInput": "4-6 square input boxes. Radius: 12px. Border: 1px solid #E5E7EB. Focus state: Border changes to primary blue with subtle blue shadow.",
+    "ProgressTracker": "Horizontal timeline for active visits (e.g., En-route -> Started -> Vitals -> Done). Active nodes use primary blue, inactive use #E5E7EB.",
+    "CarePackageCard": "Square or vertical rectangle layout. Top: Care category icon (Expo Vector Icons: FontAwesome5/MaterialCommunityIcons, colored in primary blue or accent orange). Middle: Title. Bottom: Short description.",
+    "VisitTimeline": "Vertical timeline in Visit Details screen. Left vertical gray line with blue active dots. Right-side content includes time and event description.",
+    "KitChecklistItem": "Row layout. Left: Circular custom checkbox. Right: Item name. Checked state: Gray text with strikethrough.",
+    "OfflineBanner": "Sticky top banner. Background: accent_orange. Text: inverse. Icon: WiFi Off.",
+    "GradientBanner": "Soft banner using soft_banner_gradient. Used for promos or 'Link ABHA' CTAs. Text is primary blue.",
+    "EmptyState": "Centered layout. Top: Illustration. Middle: H3 title. Bottom: Soft gray body text, followed by a CTA button."
+  },
+  "screens": {
+    "Shared": {
+      "Splash": "Animated logo fading into the primary_gradient background. Clean, calming entrance.",
+      "Onboarding": "3 Slides using 3D generated illustrations. White background. Bottom sheet style for text and 'Next' GradientButton.",
+      "Login": "Mobile number input + OTP. Minimalist, focused on trust (lock icons, secure text)."
+    },
+    "FamilyApp": {
+      "Dashboard": "Top: Greeting + Avatar. Middle: Teal StatsCard (Hero). Quick Actions row. Bottom: Recent Activity list.",
+      "CareTypeSelection": "Bento-style grid of CarePackageCards (wound care, elderly, vitals, medication, post-surgery).",
+      "NurseDiscovery": "Search bar with filter tags. List of NurseCards. Empty state if no nurses match criteria.",
+      "NurseProfile": "Large header image/avatar. Reviews section. Specialties badges. Fixed bottom GradientButton 'Book Slot'.",
+      "BookingFlow": "Calendar component (Shadcn-style adapted for React Native) + slot grid. Cost breakdown at bottom. Payment via UPI/Card (accent_orange used for subsidy highlights).",
+      "LiveTracking": "Map view or ProgressTracker for 'En-route' status. VisitTimeline below it.",
+      "MyVisits": "Tabs (Upcoming / Past). List of BookingCards with status_badges."
+    },
+    "NurseApp": {
+      "Dashboard": "Top: Earnings/Visits Teal StatsCards. Middle: 'Today's Assignments' list. Bottom: Kit Checklist preview.",
+      "Assignments": "Tabs (Today / New Requests). Actionable list items with 'Accept/Decline'.",
+      "VisitDetails": "Full VisitTimeline. Floating CTA to 'Start Visit' or 'End Visit'.",
+      "ClinicalDocumentation": "Form layout with section headers (Consent, Vitals, Post-visit Summary). Uses clean text inputs and custom toggles.",
+      "KitChecklist": "List of KitChecklistItems with a sticky progress bar at the top showing completion %."
+    }
+  },
+  "media_assets": {
+    "logo": {
+      "url": "https://customer-assets.emergentagent.com/job_d6e3c02b-41c7-4272-9b8a-84a06669fa70/artifacts/tw9eqsid_Yantram%20logo.jpg",
+      "description": "Yantram/NurseConnect Logo"
+    },
+    "nurse_portraits": [
+      {
+        "url": "https://images.unsplash.com/photo-1741707039536-113e200f9e0d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjd8MHwxfHNlYXJjaHwyfHxwcm9mZXNzaW9uYWwlMjBkaXZlcnNlJTIwbnVyc2UlMjBwb3J0cmFpdCUyMGhvc3BpdGFsfGVufDB8fHx8MTc3ODE2NzM1OXww&ixlib=rb-4.1.0&q=85",
+        "description": "Smiling nurse in surgical attire"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1606738132449-e3590ddb6793?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjd8MHwxfHNlYXJjaHwxfHxwcm9mZXNzaW9uYWwlMjBkaXZlcnNlJTIwbnVyc2UlMjBwb3J0cmFpdCUyMGhvc3BpdGFsfGVufDB8fHx8MTc3ODE2NzM1OXww&ixlib=rb-4.1.0&q=85",
+        "description": "Nurse standing in hospital hallway"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1765896387387-0538bc9f997e?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjV8MHwxfHNlYXJjaHwyfHxlbGRlcmx5JTIwaG9tZSUyMGNhcmUlMjBudXJzZSUyMGZyaWVuZGx5fGVufDB8fHx8MTc3ODE2NzM1OXww&ixlib=rb-4.1.0&q=85",
+        "description": "Nurse smiling with elderly patient in home care setting"
+      }
+    ],
+    "illustrations": {
+      "onboarding_1": {
+        "url": "https://static.prod-images.emergentagent.com/jobs/d6e3c02b-41c7-4272-9b8a-84a06669fa70/images/d6a5393c9314d05760cc043daf24624daff88d1e5c6151b3ac3b05a6429d90c3.png",
+        "description": "3D Medical kit illustration for onboarding screen 1"
+      },
+      "onboarding_2": {
+        "url": "https://static.prod-images.emergentagent.com/jobs/d6e3c02b-41c7-4272-9b8a-84a06669fa70/images/3e72c87103aabf747608a68c017e75df67b58043507b49085061904c3fc30883.png",
+        "description": "3D friendly nurse and calendar illustration for onboarding screen 2"
+      },
+      "onboarding_3": {
+        "url": "https://static.prod-images.emergentagent.com/jobs/d6e3c02b-41c7-4272-9b8a-84a06669fa70/images/faa717f187ce68f70fe98f8f3a5f26761ba050303ce1c6b40275dcca6772ff30.png",
+        "description": "3D family and caregiver illustration for onboarding screen 3"
+      },
+      "empty_state": {
+        "url": "https://static.prod-images.emergentagent.com/jobs/d6e3c02b-41c7-4272-9b8a-84a06669fa70/images/079d51f327129ef8f599803e32aa0007f2363ae769280cb47a39ec050128d048.png",
+        "description": "3D empty clipboard illustration for 'No Data' empty states"
+      }
+    }
+  },
+  "instructions_to_main_agent": [
+    "Follow the theme strictly: Use light mode (Organic & Earthy app archetype) but enforce the requested specific Primary Blue and Teal gradients.",
+    "Do NOT use 'Inter'. Stick to 'Plus Jakarta Sans' for headings and 'Manrope' for body text. Ensure RN text styles map correctly to this.",
+    "All interactive UI components (buttons, links, inputs) MUST have a `data-testid` attribute in kebab-case based on their role.",
+    "Rely solely on the URLs provided in 'media_assets'. Do NOT use placeholder image URLs like dummyimage.com or via.placeholder.com.",
+    "Maintain the 8pt spacing system globally (p-2, p-4, p-6, etc.)",
+    "Use @expo/vector-icons (e.g., FontAwesome5, MaterialCommunityIcons) instead of emojis for care category representation."
+  ]
+}
