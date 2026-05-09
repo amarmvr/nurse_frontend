@@ -18,6 +18,21 @@ export default function RootLayout() {
           <Stack.Screen name="(family)" />
           <Stack.Screen name="(nurse)" />
           <Stack.Screen name="payment-success" options={{ animation: 'fade' }} />
+        <Stack.Screen name="abha" />
+        <Stack.Screen name="abha/[id]" />
+        <Stack.Screen name="abha/link" />
+        <Stack.Screen name="support" />
+        <Stack.Screen name="support/raise" />
+        <Stack.Screen name="support/ticket/[id]" />
+        <Stack.Screen name="training" />
+        <Stack.Screen name="training/[id]" />
+        <Stack.Screen name="certificates" />
+        <Stack.Screen name="certificates/[id]" />
+        <Stack.Screen name="edit-profile" />
+        <Stack.Screen name="availability" />
+        <Stack.Screen name="documents" />
+        <Stack.Screen name="privacy" />
+        <Stack.Screen name="escalation/[id]" options={{ presentation: 'modal' }} />
         </Stack>
       </SafeAreaProvider>
     </GestureHandlerRootView>

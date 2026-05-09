@@ -15,9 +15,17 @@ export default function PaymentSuccess() {
   const booking = bookings.find((b) => b.id === id) || bookings[0];
 
   const scale = React.useRef(new Animated.Value(0)).current;
+
   useEffect(() => {
     Animated.spring(scale, { toValue: 1, friction: 4, useNativeDriver: true }).start();
-  }, [scale]);
+    // Auto redirect to tracking after 6s if user does nothing
+    const t = setTimeout(() => {
+      if (booking?.id) {
+        router.replace({ pathname: '/tracking/[id]', params: { id: booking.id } });
+      }
+    }, 6000);
+    return () => clearTimeout(t);
+  }, [scale, router, booking?.id]);
 
   return (
     <SafeAreaView style={styles.safe} testID="payment-success">
@@ -32,7 +40,7 @@ export default function PaymentSuccess() {
         </Animated.View>
         <Text style={styles.title}>Payment successful!</Text>
         <Text style={styles.sub}>
-          Your booking is confirmed. We’ll notify you when the nurse is on the way.
+          Booking confirmed. Redirecting to live tracking…
         </Text>
       </LinearGradient>
 
@@ -47,7 +55,7 @@ export default function PaymentSuccess() {
         </View>
         <View style={styles.row}>
           <Text style={styles.l}>Method</Text>
-          <Text style={styles.r}>{booking?.paymentMethod}</Text>
+          <Text style={styles.r}>{booking?.paymentMethod || 'UPI'}</Text>
         </View>
         <View style={styles.row}>
           <Text style={styles.l}>Subsidy applied</Text>
@@ -64,8 +72,16 @@ export default function PaymentSuccess() {
           testID="track-visit-btn"
         />
         <GradientButton
-          title="Back to Home"
+          title="View Booking"
           variant="outline"
+          onPress={() =>
+            router.replace({ pathname: '/visit/[id]', params: { id: booking?.id || '' } })
+          }
+          testID="view-booking-btn"
+        />
+        <GradientButton
+          title="Back to Home"
+          variant="ghost"
           onPress={() => router.replace('/(family)/dashboard')}
           testID="success-home-btn"
         />
@@ -105,5 +121,5 @@ const styles = StyleSheet.create({
   },
   l: { ...Typography.body, color: Colors.textSecondary },
   r: { ...Typography.bodyBold, color: Colors.textPrimary },
-  actions: { padding: Spacing.lg, gap: 12 },
+  actions: { padding: Spacing.lg, gap: 10 },
 });

@@ -68,7 +68,7 @@ export default function ClinicalDocumentation() {
   return (
     <SafeAreaView style={styles.safe} testID="clinical-doc" edges={['top']}>
       <OfflineBanner />
-      <Header title="Clinical Documentation" subtitle={STEPS[step]} />
+      <Header title="Clinical Documentation" subtitle={STEPS[step]} rightIcon="warning-outline" onRightPress={() => router.push({ pathname: '/escalation/[id]', params: { id: id || '' } })} />
 
       {/* Step indicator */}
       <View style={styles.steps}>

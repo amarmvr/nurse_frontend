@@ -45,13 +45,13 @@ export default function ProfileScreen() {
       icon: 'help-circle-outline',
       title: 'Help & support',
       sub: '24x7 customer care',
-      onPress: () => Alert.alert('Help', 'Reach us at 1800-222-1234 or care@nurseconnect.app'),
+      onPress: () => router.push('/support'),
     },
     {
       icon: 'shield-checkmark-outline',
       title: 'Privacy',
       sub: 'Data sharing controls',
-      onPress: () => Alert.alert('Privacy', 'Your data is encrypted end-to-end.'),
+      onPress: () => router.push('/privacy'),
     },
   ] as const;
 
@@ -81,7 +81,7 @@ export default function ProfileScreen() {
             <Ionicons name="shield-checkmark" size={12} color="#fff" />
             <Text style={styles.abhaTxt}>ABHA: {user?.abhaId || '14-1234-5678-9012'}</Text>
           </View>
-          <TouchableOpacity style={styles.editBtn} testID="edit-profile">
+          <TouchableOpacity style={styles.editBtn} testID="edit-profile" onPress={() => router.push('/edit-profile')}>
             <Text style={styles.editTxt}>Edit Profile</Text>
           </TouchableOpacity>
         </LinearGradient>

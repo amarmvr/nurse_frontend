@@ -107,11 +107,11 @@ export default function NurseVisitDetails() {
 
         <TouchableOpacity
           style={styles.reportBtn}
-          onPress={() => Alert.alert('Report submitted', 'Our ops team will follow up')}
-          testID="report-issue-btn"
+          onPress={() => router.push({ pathname: '/escalation/[id]', params: { id: visit?.id } })}
+          testID="escalate-btn"
         >
           <Ionicons name="warning-outline" size={18} color={Colors.error} />
-          <Text style={styles.reportTxt}>Report an issue</Text>
+          <Text style={styles.reportTxt}>Escalate / Report issue</Text>
         </TouchableOpacity>
       </ScrollView>
 

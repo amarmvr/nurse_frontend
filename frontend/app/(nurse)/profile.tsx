@@ -16,11 +16,12 @@ export default function NurseProfileScreen() {
 
   const items = [
     { icon: 'cash-multiple', title: 'Earnings', sub: 'Payments & history', onPress: () => router.push('/earnings') },
-    { icon: 'school-outline', title: 'Training & Certifications', sub: '12 courses · 8 certificates', onPress: () => {} },
-    { icon: 'calendar-clock', title: 'Availability', sub: 'Set your schedule', onPress: () => {} },
+    { icon: 'school-outline', title: 'Training & Certifications', sub: '12 courses · 8 certificates', onPress: () => router.push('/training') },
+    { icon: 'calendar-clock', title: 'Availability', sub: 'Set your schedule', onPress: () => router.push('/availability') },
     { icon: 'medical-bag', title: 'Kit checklist', sub: 'Daily preparation', onPress: () => router.push('/(nurse)/kit') },
-    { icon: 'shield-check-outline', title: 'Documents', sub: 'License, ID, certificates', onPress: () => {} },
-    { icon: 'help-circle-outline', title: 'Help & support', sub: '24x7 partner care', onPress: () => {} },
+    { icon: 'shield-check-outline', title: 'Documents', sub: 'License, ID, certificates', onPress: () => router.push('/documents') },
+    { icon: 'account-edit-outline', title: 'Edit profile', sub: 'Personal info', onPress: () => router.push('/edit-profile') },
+    { icon: 'help-circle-outline', title: 'Help & support', sub: '24x7 partner care', onPress: () => router.push('/support') },
   ];
 
   return (

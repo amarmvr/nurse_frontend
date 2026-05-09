@@ -1,8 +1,27 @@
 import { create } from 'zustand';
-import { Booking, NotificationItem, KitItem, Role, User, VisitStatus, CareNote } from '../types';
+import {
+  Booking,
+  NotificationItem,
+  KitItem,
+  Role,
+  User,
+  VisitStatus,
+  CareNote,
+  ABHARecord,
+  SupportTicket,
+  Escalation,
+  TrainingCourse,
+  Certificate,
+} from '../types';
 import { NURSES } from '../mock-data/nurses';
 import { NOTIFICATIONS } from '../mock-data/notifications';
 import { KIT_ITEMS } from '../mock-data/kit';
+import {
+  ABHA_RECORDS,
+  SUPPORT_TICKETS,
+  TRAINING_COURSES,
+  CERTIFICATES,
+} from '../mock-data/abha';
 
 const seedFamilyBookings = (): Booking[] => {
   const today = new Date();
@@ -213,6 +232,31 @@ interface AppState {
   pendingSync: number;
   setOffline: (v: boolean) => void;
   triggerSync: () => void;
+
+  // ABHA
+  abhaRecords: ABHARecord[];
+  addAbhaRecord: (r: ABHARecord) => void;
+
+  // Support
+  tickets: SupportTicket[];
+  addTicket: (t: SupportTicket) => void;
+  appendTicketUpdate: (id: string, msg: string) => void;
+
+  // Escalations
+  escalations: Escalation[];
+  addEscalation: (e: Escalation) => void;
+  resolveEscalation: (id: string) => void;
+
+  // Training
+  courses: TrainingCourse[];
+  advanceCourse: (id: string) => void;
+
+  // User profile updates
+  updateUser: (patch: Partial<User>) => void;
+
+  // Availability (nurse)
+  availability: { [day: string]: boolean };
+  toggleAvailability: (day: string) => void;
 }
 
 export const useStore = create<AppState>((set, get) => ({
@@ -295,4 +339,47 @@ export const useStore = create<AppState>((set, get) => ({
   pendingSync: 0,
   setOffline: (v) => set({ isOffline: v, pendingSync: v ? 2 : 0 }),
   triggerSync: () => set({ pendingSync: 0, isOffline: false }),
+
+  abhaRecords: ABHA_RECORDS,
+  addAbhaRecord: (r) => set({ abhaRecords: [r, ...get().abhaRecords] }),
+
+  tickets: SUPPORT_TICKETS,
+  addTicket: (t) => set({ tickets: [t, ...get().tickets] }),
+  appendTicketUpdate: (id, msg) =>
+    set({
+      tickets: get().tickets.map((tk) =>
+        tk.id === id
+          ? { ...tk, updates: [...tk.updates, { time: 'just now', message: msg, from: 'you' }] }
+          : tk
+      ),
+    }),
+
+  escalations: [],
+  addEscalation: (e) => set({ escalations: [e, ...get().escalations] }),
+  resolveEscalation: (id) =>
+    set({
+      escalations: get().escalations.map((e) =>
+        e.id === id ? { ...e, status: 'resolved' } : e
+      ),
+    }),
+
+  courses: TRAINING_COURSES,
+  advanceCourse: (id) =>
+    set({
+      courses: get().courses.map((c) =>
+        c.id === id
+          ? {
+              ...c,
+              completed: Math.min(c.modules, c.completed + 1),
+              status: c.completed + 1 >= c.modules ? 'completed' : 'in_progress',
+            }
+          : c
+      ),
+    }),
+
+  updateUser: (patch) => set({ user: get().user ? { ...(get().user as User), ...patch } : null }),
+
+  availability: { Mon: true, Tue: true, Wed: true, Thu: true, Fri: true, Sat: true, Sun: false },
+  toggleAvailability: (day) =>
+    set({ availability: { ...get().availability, [day]: !get().availability[day] } }),
 }));

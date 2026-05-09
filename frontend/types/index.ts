@@ -127,12 +127,63 @@ export interface KitItem {
   checked: boolean;
 }
 
+export type ABHACategory = 'discharge' | 'lab' | 'prescription' | 'radiology';
+
 export interface ABHARecord {
   id: string;
   hospital: string;
   type: string;
+  category: ABHACategory;
   date: string;
   doctor: string;
+  summary?: string;
+  fileSize?: string;
+}
+
+export interface SupportTicket {
+  id: string;
+  subject: string;
+  category: 'booking' | 'payment' | 'nurse' | 'app' | 'other';
+  description: string;
+  status: 'open' | 'in_progress' | 'resolved';
+  createdAt: string;
+  updates: { time: string; message: string; from: 'you' | 'support' }[];
+}
+
+export type EscalationSeverity = 'watch' | 'inform_family' | 'contact_doctor' | 'emergency';
+
+export interface Escalation {
+  id: string;
+  visitId: string;
+  severity: EscalationSeverity;
+  symptoms: string[];
+  notes: string;
+  vitals?: Vitals;
+  createdAt: string;
+  notifiedFamily: boolean;
+  notifiedAdmin: boolean;
+  status: 'active' | 'resolved';
+}
+
+export interface TrainingCourse {
+  id: string;
+  title: string;
+  category: string;
+  durationMins: number;
+  modules: number;
+  completed: number;
+  status: 'completed' | 'in_progress' | 'not_started';
+  thumbnail: string;
+}
+
+export interface Certificate {
+  id: string;
+  title: string;
+  issuedBy: string;
+  issuedDate: string;
+  expiryDate?: string;
+  certNumber: string;
+  status: 'active' | 'expiring' | 'expired';
 }
 
 export interface PaymentRecord {
