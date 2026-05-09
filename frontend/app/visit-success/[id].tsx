@@ -18,7 +18,12 @@ export default function VisitSuccess() {
 
   useEffect(() => {
     Animated.spring(scale, { toValue: 1, friction: 4, useNativeDriver: true }).start();
-  }, [scale]);
+    // Auto-redirect to Nurse Visits home (Past tab) after 3.5s if user does nothing
+    const t = setTimeout(() => {
+      router.replace({ pathname: '/(nurse)/assignments', params: { tab: 'past' } });
+    }, 3500);
+    return () => clearTimeout(t);
+  }, [scale, router]);
 
   return (
     <SafeAreaView style={styles.safe} testID="visit-success-screen">
@@ -70,16 +75,18 @@ export default function VisitSuccess() {
         <GradientButton
           title="View care notes"
           onPress={() =>
-            router.replace({ pathname: '/visit/[id]', params: { id: id || '' } })
+            router.replace({ pathname: '/nurse-visit/[id]', params: { id: id || '' } })
           }
           testID="success-view-notes"
           icon={<Ionicons name="document-text-outline" size={18} color="#fff" />}
         />
         <GradientButton
-          title="Back to dashboard"
+          title="Back to visits"
           variant="outline"
-          onPress={() => router.replace('/(nurse)/dashboard')}
-          testID="success-back-dashboard"
+          onPress={() =>
+            router.replace({ pathname: '/(nurse)/assignments', params: { tab: 'past' } })
+          }
+          testID="success-back-visits"
         />
       </View>
     </SafeAreaView>

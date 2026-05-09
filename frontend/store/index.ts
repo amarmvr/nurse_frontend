@@ -92,6 +92,8 @@ const seedFamilyBookings = (): Booking[] => {
 const seedNurseAssignments = (): Booking[] => {
   const today = new Date();
   const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000);
+  const yesterday = new Date(today.getTime() - 24 * 60 * 60 * 1000);
+  const twoDaysAgo = new Date(today.getTime() - 2 * 24 * 60 * 60 * 1000);
   return [
     {
       id: 'a1',
@@ -147,6 +149,43 @@ const seedNurseAssignments = (): Booking[] => {
       status: 'scheduled',
       paid: true,
       createdAt: today.toISOString(),
+    },
+    {
+      id: 'a4',
+      nurseId: 'me',
+      nurseName: 'You',
+      nurseAvatar: NURSES[0].avatar,
+      careTypeId: 'medication',
+      careTitle: 'Medication – Mrs. Iyengar',
+      date: yesterday.toISOString(),
+      slot: '11:30 AM',
+      duration: 1,
+      address: 'Flat 14, Marine Heights, Marine Drive',
+      cost: 350,
+      subsidy: 0,
+      netCost: 350,
+      status: 'completed',
+      paid: true,
+      createdAt: yesterday.toISOString(),
+      notes: 'Insulin administration',
+    },
+    {
+      id: 'a5',
+      nurseId: 'me',
+      nurseName: 'You',
+      nurseAvatar: NURSES[0].avatar,
+      careTypeId: 'post-surgery',
+      careTitle: 'Post-Surgery – Mr. Khan',
+      date: twoDaysAgo.toISOString(),
+      slot: '04:00 PM',
+      duration: 2,
+      address: 'Bungalow 22, Versova Beach Rd',
+      cost: 900,
+      subsidy: 0,
+      netCost: 900,
+      status: 'completed',
+      paid: true,
+      createdAt: twoDaysAgo.toISOString(),
     },
   ];
 };
@@ -292,6 +331,34 @@ export const useStore = create<AppState>((set, get) => ({
 
   assignments: seedNurseAssignments(),
   newRequests: seedNurseRequests(),
+  careNotes: {
+    a4: {
+      bookingId: 'a4',
+      vitals: { bp: '128/84', pulse: '78', temp: '98.6', spo2: '97', glucose: '142' },
+      medications: [
+        { name: 'Insulin Glargine 10 units SC', dose: '10 units', time: '11:35 AM' },
+        { name: 'Metformin 500 mg PO', dose: '500 mg', time: '11:40 AM' },
+      ],
+      observations:
+        'Patient comfortable post-injection. No hypoglycemic symptoms. BG monitored 30 min post-dose.',
+      followUp: false,
+      patientResponse: 'Stable & cooperative',
+      completedAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+    },
+    a5: {
+      bookingId: 'a5',
+      vitals: { bp: '110/70', pulse: '68', temp: '98.2', spo2: '99', glucose: '105' },
+      medications: [
+        { name: 'Cefuroxime 500 mg PO', dose: '500 mg', time: '04:10 PM' },
+        { name: 'Tramadol 50 mg PO PRN', dose: '50 mg', time: '04:30 PM' },
+      ],
+      observations:
+        'Surgical site clean & dry, sutures intact. Pain managed (VAS 2/10). Patient ambulatory with assistance.',
+      followUp: true,
+      patientResponse: 'Stable & cooperative',
+      completedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+    },
+  },
   acceptRequest: (id) => {
     const req = get().newRequests.find((r) => r.id === id);
     if (!req) return;
@@ -318,7 +385,6 @@ export const useStore = create<AppState>((set, get) => ({
       ),
       careNotes: { ...get().careNotes, [id]: careNote },
     }),
-  careNotes: {},
 
   notifications: NOTIFICATIONS,
   markNotificationRead: (id) =>

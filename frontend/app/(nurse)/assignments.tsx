@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Header } from '../../components/Header';
 import { OfflineBanner } from '../../components/OfflineBanner';
@@ -11,13 +11,27 @@ import { useStore } from '../../store';
 
 export default function Assignments() {
   const router = useRouter();
-  const [tab, setTab] = useState<'today' | 'requests'>('today');
+  const { tab: tabParam } = useLocalSearchParams<{ tab?: string }>();
+  const [tab, setTab] = useState<'today' | 'requests' | 'past'>(
+    tabParam === 'past' ? 'past' : tabParam === 'requests' ? 'requests' : 'today'
+  );
   const assignments = useStore((s) => s.assignments);
   const newRequests = useStore((s) => s.newRequests);
   const accept = useStore((s) => s.acceptRequest);
   const decline = useStore((s) => s.declineRequest);
 
-  const data = tab === 'today' ? assignments : newRequests;
+  // Sync tab if param changes (e.g., when redirected from visit-success)
+  useEffect(() => {
+    if (tabParam === 'past' && tab !== 'past') setTab('past');
+  }, [tabParam]);
+
+  const todayList = assignments.filter((a) => a.status !== 'completed' && a.status !== 'cancelled');
+  const pastList = assignments
+    .filter((a) => a.status === 'completed' || a.status === 'cancelled')
+    .slice()
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+  const data = tab === 'today' ? todayList : tab === 'past' ? pastList : newRequests;
 
   return (
     <SafeAreaView style={styles.safe} testID="assignments-screen" edges={['top']}>
@@ -29,8 +43,8 @@ export default function Assignments() {
           onPress={() => setTab('today')}
           testID="tab-today"
         >
-          <Text style={[styles.tabTxt, tab === 'today' && { color: Colors.teal }]}>
-            Today’s schedule
+          <Text style={[styles.tabTxt, tab === 'today' && { color: Colors.teal }]} numberOfLines={1}>
+            Today
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -38,16 +52,37 @@ export default function Assignments() {
           onPress={() => setTab('requests')}
           testID="tab-requests"
         >
-          <Text style={[styles.tabTxt, tab === 'requests' && { color: Colors.teal }]}>
-            New requests {newRequests.length > 0 ? `(${newRequests.length})` : ''}
+          <Text style={[styles.tabTxt, tab === 'requests' && { color: Colors.teal }]} numberOfLines={1}>
+            Requests {newRequests.length > 0 ? `(${newRequests.length})` : ''}
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.tab, tab === 'past' && styles.tabActive]}
+          onPress={() => setTab('past')}
+          testID="tab-past"
+        >
+          <Text style={[styles.tabTxt, tab === 'past' && { color: Colors.teal }]} numberOfLines={1}>
+            Past {pastList.length > 0 ? `(${pastList.length})` : ''}
           </Text>
         </TouchableOpacity>
       </View>
 
       {data.length === 0 ? (
         <EmptyState
-          title={tab === 'today' ? 'All clear!' : 'No new requests'}
-          description={tab === 'today' ? 'No visits scheduled today.' : 'You’re all caught up.'}
+          title={
+            tab === 'today'
+              ? 'All clear!'
+              : tab === 'requests'
+              ? 'No new requests'
+              : 'No past visits yet'
+          }
+          description={
+            tab === 'today'
+              ? 'No visits scheduled today.'
+              : tab === 'requests'
+              ? 'You’re all caught up.'
+              : 'Completed visits will appear here.'
+          }
           icon="checkmark-circle-outline"
         />
       ) : (
@@ -56,10 +91,31 @@ export default function Assignments() {
           keyExtractor={(i) => i.id}
           contentContainerStyle={{ padding: Spacing.lg, paddingBottom: 100 }}
           renderItem={({ item }) => (
-            <View style={styles.card}>
+            <TouchableOpacity
+              activeOpacity={tab === 'past' ? 0.7 : 1}
+              onPress={
+                tab === 'past'
+                  ? () => router.push({ pathname: '/nurse-visit/[id]', params: { id: item.id } })
+                  : undefined
+              }
+              style={styles.card}
+              testID={tab === 'past' ? `past-visit-${item.id}` : undefined}
+            >
               <View style={styles.row}>
-                <View style={styles.timeChip}>
-                  <Text style={styles.timeChipTxt}>{item.slot}</Text>
+                <View
+                  style={[
+                    styles.timeChip,
+                    tab === 'past' && { backgroundColor: Colors.successBg },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.timeChipTxt,
+                      tab === 'past' && { color: Colors.success },
+                    ]}
+                  >
+                    {tab === 'past' ? 'Done' : item.slot}
+                  </Text>
                 </View>
                 <View style={{ flex: 1, marginLeft: 12 }}>
                   <Text style={styles.title}>{item.careTitle}</Text>
@@ -69,7 +125,7 @@ export default function Assignments() {
                       day: '2-digit',
                       month: 'short',
                     })}{' '}
-                    · {item.duration}h
+                    · {item.duration}h{tab === 'past' ? ` · ${item.slot}` : ''}
                   </Text>
                 </View>
                 <Text style={styles.amount}>₹{item.netCost}</Text>
@@ -80,61 +136,72 @@ export default function Assignments() {
                   {item.address}
                 </Text>
               </View>
-              {item.notes && (
+              {item.notes && tab !== 'past' && (
                 <View style={styles.notesRow}>
                   <MaterialCommunityIcons name="note-text-outline" size={14} color={Colors.warning} />
                   <Text style={styles.notes}>{item.notes}</Text>
                 </View>
               )}
-              <View style={styles.actions}>
-                {tab === 'today' ? (
-                  <>
-                    <TouchableOpacity
-                      style={[styles.actionBtn, { backgroundColor: Colors.successBg }]}
-                      onPress={() =>
-                        Alert.alert('Calling patient', `Connecting to ${item.address}…`)
-                      }
-                      testID={`call-${item.id}`}
-                    >
-                      <Ionicons name="call" size={16} color={Colors.success} />
-                      <Text style={[styles.actionTxt, { color: Colors.success }]}>Call</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      style={[styles.actionBtn, { backgroundColor: Colors.teal }]}
-                      onPress={() =>
-                        router.push({ pathname: '/nurse-visit/[id]', params: { id: item.id } })
-                      }
-                      testID={`view-${item.id}`}
-                    >
-                      <Ionicons name="arrow-forward" size={16} color="#fff" />
-                      <Text style={[styles.actionTxt, { color: '#fff' }]}>View visit</Text>
-                    </TouchableOpacity>
-                  </>
-                ) : (
-                  <>
-                    <TouchableOpacity
-                      style={[styles.actionBtn, { backgroundColor: Colors.errorBg }]}
-                      onPress={() => decline(item.id)}
-                      testID={`decline-${item.id}`}
-                    >
-                      <Ionicons name="close" size={16} color={Colors.error} />
-                      <Text style={[styles.actionTxt, { color: Colors.error }]}>Decline</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      style={[styles.actionBtn, { backgroundColor: Colors.success }]}
-                      onPress={() => {
-                        accept(item.id);
-                        Alert.alert('Accepted', 'Assignment moved to today’s schedule');
-                      }}
-                      testID={`accept-${item.id}`}
-                    >
-                      <Ionicons name="checkmark" size={16} color="#fff" />
-                      <Text style={[styles.actionTxt, { color: '#fff' }]}>Accept</Text>
-                    </TouchableOpacity>
-                  </>
-                )}
-              </View>
-            </View>
+              {tab !== 'past' && (
+                <View style={styles.actions}>
+                  {tab === 'today' ? (
+                    <>
+                      <TouchableOpacity
+                        style={[styles.actionBtn, { backgroundColor: Colors.successBg }]}
+                        onPress={() =>
+                          Alert.alert('Calling patient', `Connecting to ${item.address}…`)
+                        }
+                        testID={`call-${item.id}`}
+                      >
+                        <Ionicons name="call" size={16} color={Colors.success} />
+                        <Text style={[styles.actionTxt, { color: Colors.success }]}>Call</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={[styles.actionBtn, { backgroundColor: Colors.teal }]}
+                        onPress={() =>
+                          router.push({ pathname: '/nurse-visit/[id]', params: { id: item.id } })
+                        }
+                        testID={`view-${item.id}`}
+                      >
+                        <Ionicons name="arrow-forward" size={16} color="#fff" />
+                        <Text style={[styles.actionTxt, { color: '#fff' }]}>View visit</Text>
+                      </TouchableOpacity>
+                    </>
+                  ) : (
+                    <>
+                      <TouchableOpacity
+                        style={[styles.actionBtn, { backgroundColor: Colors.errorBg }]}
+                        onPress={() => decline(item.id)}
+                        testID={`decline-${item.id}`}
+                      >
+                        <Ionicons name="close" size={16} color={Colors.error} />
+                        <Text style={[styles.actionTxt, { color: Colors.error }]}>Decline</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={[styles.actionBtn, { backgroundColor: Colors.success }]}
+                        onPress={() => {
+                          accept(item.id);
+                          Alert.alert('Accepted', 'Assignment moved to today’s schedule');
+                        }}
+                        testID={`accept-${item.id}`}
+                      >
+                        <Ionicons name="checkmark" size={16} color="#fff" />
+                        <Text style={[styles.actionTxt, { color: '#fff' }]}>Accept</Text>
+                      </TouchableOpacity>
+                    </>
+                  )}
+                </View>
+              )}
+              {tab === 'past' && (
+                <View style={styles.pastFooter}>
+                  <View style={styles.pastBadge}>
+                    <Ionicons name="checkmark-circle" size={14} color={Colors.success} />
+                    <Text style={styles.pastBadgeTxt}>Care notes saved</Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={18} color={Colors.textTertiary} />
+                </View>
+              )}
+            </TouchableOpacity>
           )}
         />
       )}
@@ -178,4 +245,23 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   actionTxt: { ...Typography.bodyBold, fontWeight: '700' as const },
+  pastFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 12,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: Colors.divider,
+  },
+  pastBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: Colors.successBg,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: Radius.pill,
+  },
+  pastBadgeTxt: { ...Typography.small, color: Colors.success, fontWeight: '700' as const },
 });

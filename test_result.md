@@ -188,6 +188,28 @@
         agent: "main"
         comment: "Replaced shared Header with custom header that does router.replace('/(family)/dashboard') on back — bypasses entire booking/payment stack. Verified via screenshot."
 
+  - task: "Visits — Past tab + Care Notes deep-dive"
+    implemented: true
+    working: true
+    file: "frontend/app/(nurse)/assignments.tsx, frontend/app/nurse-visit/[id].tsx, frontend/app/visit-success/[id].tsx, frontend/store/index.ts"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: false
+        agent: "user"
+        comment: "Complete Visit didn't redirect back to Visits Home; no Past Visits tab; completed visit cards static; care notes weren't dynamic."
+      - working: true
+        agent: "main"
+        comment: |
+          Surgical Visits-only patches:
+          1) visit-success/[id] now redirects to /(nurse)/assignments?tab=past (manual + 3.5s auto). 'View care notes' goes to /nurse-visit/[id] (read-only).
+          2) Nurse assignments now has 3 tabs: Today / Requests / Past. Past tab reads ?tab=past param. Past visit cards interactive with 'Care notes saved' badge → /nurse-visit/[id].
+          3) nurse-visit/[id] when status==='completed' renders comprehensive inline care notes pulled from store.careNotes[id] + store.escalations: vitals (BP/Pulse/SpO₂/Temp/Glucose), medication log, nurse observations, patient response, follow-up, escalation history, earnings & summary, family feedback. Sticky CTA replaced with 'Back to visits' (no longer reopens documentation flow).
+          4) Store seeded with 2 pre-completed visits (a4, a5) with full careNotes so Past tab is populated on first run.
+          5) Removed duplicate `careNotes: {}` initialiser in store.
+          Verified end-to-end via screenshots: Past tab populated → tap card → full care notes render → 'Back to visits' returns to Past tab.
+
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
