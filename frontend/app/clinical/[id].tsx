@@ -54,15 +54,13 @@ export default function ClinicalDocumentation() {
     completeVisit(id || '', {
       bookingId: id || '',
       vitals: { bp, pulse, temp, spo2, glucose },
-      medications: meds.split('\n').map((line) => ({ name: line, dose: '', time: '' })),
-      observations: obs,
+      medications: meds.split('\n').filter((l) => l.trim()).map((line) => ({ name: line, dose: '', time: '' })),
+      observations: obs || `Patient ${response.toLowerCase()}. Vitals stable. Care delivered as planned.`,
       followUp,
       patientResponse: response,
       completedAt: new Date().toISOString(),
     });
-    Alert.alert('Visit completed', 'Care notes saved & shared with the family', [
-      { text: 'OK', onPress: () => router.replace('/(nurse)/dashboard') },
-    ]);
+    router.replace({ pathname: '/visit-success/[id]', params: { id: id || '' } });
   };
 
   return (

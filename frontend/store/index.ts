@@ -313,6 +313,9 @@ export const useStore = create<AppState>((set, get) => ({
       assignments: get().assignments.map((a) =>
         a.id === id ? { ...a, status: 'completed' } : a
       ),
+      bookings: get().bookings.map((b) =>
+        b.id === id ? { ...b, status: 'completed' } : b
+      ),
       careNotes: { ...get().careNotes, [id]: careNote },
     }),
   careNotes: {},

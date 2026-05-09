@@ -13,9 +13,12 @@ export default function VisitDetails() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const bookings = useStore((s) => s.bookings);
+  const careNotes = useStore((s) => s.careNotes);
   const booking = bookings.find((b) => b.id === id) || bookings[0];
+  const note = booking?.id ? careNotes[booking.id] : undefined;
 
   const isCompleted = booking?.status === 'completed';
+  const vitals = note?.vitals || { bp: '120/80', pulse: '72', temp: '98.4', spo2: '98', glucose: '110' };
 
   return (
     <SafeAreaView style={styles.safe} testID="visit-details" edges={['top']}>
@@ -80,25 +83,47 @@ export default function VisitDetails() {
             <View style={styles.vitalRow}>
               <View style={styles.vital}>
                 <Text style={styles.vitalLabel}>BP</Text>
-                <Text style={styles.vitalValue}>120/80</Text>
+                <Text style={styles.vitalValue}>{vitals.bp}</Text>
               </View>
               <View style={styles.vital}>
                 <Text style={styles.vitalLabel}>Pulse</Text>
-                <Text style={styles.vitalValue}>72 bpm</Text>
+                <Text style={styles.vitalValue}>{vitals.pulse} bpm</Text>
               </View>
               <View style={styles.vital}>
                 <Text style={styles.vitalLabel}>SpO₂</Text>
-                <Text style={styles.vitalValue}>98%</Text>
+                <Text style={styles.vitalValue}>{vitals.spo2}%</Text>
               </View>
               <View style={styles.vital}>
                 <Text style={styles.vitalLabel}>Temp</Text>
-                <Text style={styles.vitalValue}>98.4 °F</Text>
+                <Text style={styles.vitalValue}>{vitals.temp} °F</Text>
               </View>
             </View>
+            {note?.medications && note.medications.length > 0 && (
+              <View style={{ marginTop: 12 }}>
+                <Text style={styles.smallSec}>Medications administered</Text>
+                {note.medications.map((m, i) => (
+                  <Text key={i} style={[styles.body, { marginTop: 4 }]}>
+                    • {m.name}
+                  </Text>
+                ))}
+              </View>
+            )}
             <Text style={[styles.body, { marginTop: 12 }]}>
-              Patient stable. Wound dressing changed; suture site healing well, no signs of
-              infection. Advised continued antibiotics and follow-up in 3 days.
+              {note?.observations ||
+                'Patient stable. Wound dressing changed; suture site healing well, no signs of infection. Advised continued antibiotics and follow-up in 3 days.'}
             </Text>
+            {note?.patientResponse && (
+              <View style={styles.responsePill}>
+                <Text style={styles.responseTxt}>Patient: {note.patientResponse}</Text>
+              </View>
+            )}
+            {note?.followUp && (
+              <View style={[styles.responsePill, { backgroundColor: Colors.warningBg }]}>
+                <Text style={[styles.responseTxt, { color: Colors.warning }]}>
+                  Follow-up scheduled within 3 days
+                </Text>
+              </View>
+            )}
           </View>
         )}
 
@@ -181,4 +206,7 @@ const styles = StyleSheet.create({
   totalL: { ...Typography.h4, color: Colors.textPrimary },
   totalR: { ...Typography.h3, color: Colors.primary, fontWeight: '800' as const },
   starRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 8 },
+  smallSec: { ...Typography.caption, color: Colors.textTertiary, fontWeight: '700' as const, textTransform: 'uppercase' as const, letterSpacing: 0.5 },
+  responsePill: { backgroundColor: Colors.successBg, paddingHorizontal: 12, paddingVertical: 8, borderRadius: Radius.pill, alignSelf: 'flex-start', marginTop: 10 },
+  responseTxt: { ...Typography.small, color: Colors.success, fontWeight: '700' as const },
 });

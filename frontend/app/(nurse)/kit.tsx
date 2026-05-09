@@ -29,7 +29,7 @@ export default function Kit() {
   return (
     <SafeAreaView style={styles.safe} testID="kit-screen" edges={['top']}>
       <OfflineBanner />
-      <Header title="Kit Checklist" showBack={false} rightIcon="refresh-outline" onRightPress={() => Alert.alert('Synced', 'Kit inventory updated from warehouse')} />
+      <Header title="Kit Checklist" showBack fallbackHref="/(nurse)/dashboard" rightIcon="refresh-outline" onRightPress={() => Alert.alert('Synced', 'Kit inventory updated from warehouse')} />
 
       {/* Sticky progress */}
       <View style={styles.progressCard}>

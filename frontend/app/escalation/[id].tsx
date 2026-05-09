@@ -56,7 +56,12 @@ export default function Escalation() {
         : severity === 'inform_family'
         ? 'Family member notified via call & SMS. Admin alerted.'
         : 'Watch logged. Continue monitoring.';
-    Alert.alert('Escalation logged', msg, [{ text: 'OK', onPress: () => router.back() }]);
+    Alert.alert('Escalation logged', msg);
+    // Always navigate back regardless of Alert callback (web compatibility)
+    setTimeout(() => {
+      if (router.canGoBack()) router.back();
+      else router.replace('/(nurse)/dashboard');
+    }, 250);
   };
 
   const isEmergency = severity === 'emergency';

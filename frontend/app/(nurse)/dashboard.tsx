@@ -179,7 +179,7 @@ export default function NurseDashboard() {
             </View>
             <Text style={styles.qaLabel}>Kit</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.qaBox}>
+          <TouchableOpacity style={styles.qaBox} onPress={() => router.push('/training')} testID="quick-training">
             <View style={[styles.qaIcon, { backgroundColor: Colors.infoBg }]}>
               <MaterialCommunityIcons name="school" size={20} color={Colors.primary} />
             </View>
@@ -187,7 +187,8 @@ export default function NurseDashboard() {
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.qaBox}
-            onPress={() => router.push('/(nurse)/profile')}
+            onPress={() => router.push('/certificates')}
+            testID="quick-certificates"
           >
             <View style={[styles.qaIcon, { backgroundColor: Colors.errorBg }]}>
               <Ionicons name="ribbon" size={20} color={Colors.error} />

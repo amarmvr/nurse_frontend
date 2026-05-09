@@ -49,10 +49,17 @@ export const OTPInput: React.FC<Props> = ({ length = 4, value, onChange, testID 
 };
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'stretch',
+    paddingHorizontal: 4,
+  },
   box: {
-    flex: 1,
+    width: 56,
     height: 64,
+    marginHorizontal: 6,
     borderRadius: Radius.md,
     borderWidth: 1.5,
     borderColor: Colors.border,

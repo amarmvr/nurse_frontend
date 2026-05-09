@@ -33,6 +33,7 @@ export default function RootLayout() {
         <Stack.Screen name="documents" />
         <Stack.Screen name="privacy" />
         <Stack.Screen name="escalation/[id]" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="visit-success/[id]" options={{ animation: 'fade', gestureEnabled: false }} />
         </Stack>
       </SafeAreaProvider>
     </GestureHandlerRootView>

@@ -4,7 +4,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Header } from '../../components/Header';
 import { VisitTimeline } from '../../components/VisitTimeline';
 import { GradientButton } from '../../components/GradientButton';
 import { OfflineBanner } from '../../components/OfflineBanner';
@@ -46,7 +45,21 @@ export default function Tracking() {
   return (
     <SafeAreaView style={styles.safe} testID="tracking-screen" edges={['top']}>
       <OfflineBanner />
-      <Header title="Live Visit" subtitle={`#${booking?.id?.toUpperCase()}`} />
+      {/* Custom header with explicit dashboard reset (no stack walk-back through booking/payment) */}
+      <View style={styles.headerWrap}>
+        <TouchableOpacity
+          style={styles.headerIconBtn}
+          onPress={() => router.replace('/(family)/dashboard')}
+          testID="tracking-back"
+        >
+          <Ionicons name="chevron-back" size={22} color={Colors.textPrimary} />
+        </TouchableOpacity>
+        <View style={styles.headerCenter}>
+          <Text style={styles.headerTitle}>Live Visit</Text>
+          <Text style={styles.headerSub}>#{booking?.id?.toUpperCase()}</Text>
+        </View>
+        <View style={styles.headerIconBtn} />
+      </View>
       <ScrollView contentContainerStyle={{ padding: Spacing.lg, paddingBottom: 80 }}>
         {/* Map placeholder */}
         <LinearGradient
@@ -127,4 +140,22 @@ const styles = StyleSheet.create({
     ...Shadows.card,
   },
   timelineTitle: { ...Typography.h4, color: Colors.textPrimary, marginBottom: 12 },
+  headerWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 8,
+    backgroundColor: Colors.bgApp,
+  },
+  headerIconBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: Colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerCenter: { flex: 1, alignItems: 'center', paddingHorizontal: 8 },
+  headerTitle: { ...Typography.h4, color: Colors.textPrimary, fontWeight: '700' as const },
+  headerSub: { ...Typography.small, color: Colors.textSecondary, marginTop: 2 },
 });

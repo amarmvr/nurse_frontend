@@ -98,6 +98,96 @@
 
 
 
+  - task: "Complete Visit end-to-end (Clinical Doc → Success → Care Notes)"
+    implemented: true
+    working: true
+    file: "frontend/app/clinical/[id].tsx, frontend/app/visit-success/[id].tsx, frontend/store/index.ts"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: false
+        agent: "user"
+        comment: "Complete Visit CTA did nothing — Alert.alert callback unreliable on web; bookings not being marked completed."
+      - working: true
+        agent: "main"
+        comment: "Replaced Alert flow with router.replace('/visit-success/[id]'). completeVisit now updates BOTH assignments AND bookings. New visit-success screen shows vitals summary + notification status + 'View care notes' / 'Back to dashboard' CTAs. Verified end-to-end via screenshot: checklist → vitals → complete → success page populated correctly."
+
+  - task: "Care Notes opening from completed visit cards"
+    implemented: true
+    working: true
+    file: "frontend/app/visit/[id].tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: false
+        agent: "user"
+        comment: "Completed visit cards static — care notes section was hardcoded."
+      - working: true
+        agent: "main"
+        comment: "visit/[id] now reads from store.careNotes[id] and renders BP/Pulse/SpO₂/Temp from real vitals, plus medications, observations, patient response, follow-up. Falls back to defaults if no note recorded. Verified visually."
+
+  - task: "Nurse Dashboard Quick Actions: Training & Certificates"
+    implemented: true
+    working: true
+    file: "frontend/app/(nurse)/dashboard.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: false
+        agent: "user"
+        comment: "Training had no onPress handler; Certificates routed to /(nurse)/profile."
+      - working: true
+        agent: "main"
+        comment: "Training → /training, Certificates → /certificates. Verified by clicking — URL transitions confirmed."
+
+  - task: "OTP input layout overflow"
+    implemented: true
+    working: true
+    file: "frontend/components/OTPInput.tsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+      - working: false
+        agent: "user"
+        comment: "Used flex:1 + gap which overflowed on smaller devices."
+      - working: true
+        agent: "main"
+        comment: "Switched to fixed width:56 boxes with marginHorizontal:6, justifyContent:center. Verified at 360x800 viewport — fits with safe-area padding."
+
+  - task: "Kit screen back button visibility"
+    implemented: true
+    working: true
+    file: "frontend/app/(nurse)/kit.tsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+      - working: false
+        agent: "user"
+        comment: "showBack was false on Kit checklist."
+      - working: true
+        agent: "main"
+        comment: "showBack=true with fallbackHref='/(nurse)/dashboard'. Verified — chevron back visible in header."
+
+  - task: "Tracking back navigation reset"
+    implemented: true
+    working: true
+    file: "frontend/app/tracking/[id].tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: false
+        agent: "user"
+        comment: "Back from tracking walked through payment/booking/nurse stack."
+      - working: true
+        agent: "main"
+        comment: "Replaced shared Header with custom header that does router.replace('/(family)/dashboard') on back — bypasses entire booking/payment stack. Verified via screenshot."
+
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
