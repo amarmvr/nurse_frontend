@@ -210,6 +210,50 @@
           5) Removed duplicate `careNotes: {}` initialiser in store.
           Verified end-to-end via screenshots: Past tab populated → tap card → full care notes render → 'Back to visits' returns to Past tab.
 
+  - task: "Phase 1 — Full backend integration foundation (Auth)"
+    implemented: true
+    working: true
+    file: "frontend/lib/api.ts, frontend/lib/auth-storage.ts, frontend/lib/ws.ts, frontend/services/auth.service.ts, frontend/app/login.tsx, frontend/app/otp.tsx, frontend/app/_layout.tsx, frontend/store/index.ts, backend/app/*"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: |
+          **MAJOR: Production backend now running in container.**
+          
+          BACKEND (real, not mocked):
+          - Cloned amarmvr/app8 backend (FastAPI + SQLAlchemy async + PostgreSQL + Redis + Celery skeleton).
+          - Installed PostgreSQL 15 and Redis locally; created `nurseconnect` DB + user.
+          - Replaced /app/backend/app + server.py with cloned code; appended DATABASE_URL / REDIS_URL / JWT_SECRET_KEY / OTP_DEV_MODE=true / OTP_DEV_FIXED_CODE=123456 etc. to /app/backend/.env (kept MONGO_URL untouched per protection rule).
+          - `pip install -r requirements.txt` (all deps installed).
+          - Restarted supervisor backend → /api/health returns {status:'ok', database:true, redis:true}.
+          - Auth endpoints verified via curl: send-otp returns dev_otp, verify-otp returns full user+JWT pair.
+
+          FRONTEND INTEGRATION LAYER (production-grade):
+          - `lib/api.ts` — axios client with auto-attach JWT, single-flight refresh-token rotation on 401, normalised error envelope, optional `skipAuth` flag for auth endpoints, configurable BASE via EXPO_PUBLIC_BACKEND_URL.
+          - `lib/auth-storage.ts` — expo-secure-store on native, AsyncStorage fallback on web. Stores access/refresh tokens + user + role.
+          - `lib/ws.ts` — WebSocket client with token-in-query auth, exponential reconnect, foreground/background AppState lifecycle, JSON message parsing.
+          - `services/auth.service.ts` — typed wrappers: sendOtp / verifyOtp / me / logout / restoreSession with role mapping (consumer↔family, worker↔nurse).
+          - `store/index.ts` — added `setUserFromBackend`, `bootstrapSession`, `authBootstrapping` flag; `logout` now async and revokes refresh token server-side.
+          - `app/_layout.tsx` — calls `bootstrapSession()` on mount + registers global auth-failure handler that redirects to /role-select.
+          - `app/login.tsx` — `send()` now calls `authService.sendOtp` with loading state.
+          - `app/otp.tsx` — 6-digit OTP, calls `authService.verifyOtp`, displays dev OTP hint, real resend wired.
+
+          VERIFIED END-TO-END (screenshots): role-select → login (Family) → send-otp (real API hit) → otp screen (Dev OTP: 123456 shown) → verify-otp (real API, real JWT) → Family dashboard renders with backend user.
+          Backend logs confirm: POST /api/auth/send-otp 200 / POST /api/auth/verify-otp 200.
+
+          INSTALLED INFRA:
+          - postgresql-15 (apt) + redis-server (apt), both running locally
+          - DB: postgresql://nurseconnect:nurseconnect@127.0.0.1:5432/nurseconnect
+          - Redis: redis://127.0.0.1:6379
+
+          PHASES REMAINING (planned, NOT yet wired):
+          - Phase 2: Family flows (catalog/nurses/bookings/payments/tracking/visits/care-notes/ABHA/notifications/support)
+          - Phase 3: Nurse flows (assignments/clinical-doc/escalation/medications/training/certificates/earnings)
+          - Phase 4: WebSocket realtime + offline queue/sync
+
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================

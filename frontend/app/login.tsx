@@ -15,6 +15,7 @@ import { InputField } from '../components/InputField';
 import { GradientButton } from '../components/GradientButton';
 import { Colors, Spacing, Typography } from '../constants/theme';
 import { useStore } from '../store';
+import { authService } from '../services/auth.service';
 
 export default function Login() {
   const router = useRouter();
@@ -22,8 +23,9 @@ export default function Login() {
   const [phone, setPhone] = useState('');
   const [error, setError] = useState('');
   const [terms, setTerms] = useState(true);
+  const [loading, setLoading] = useState(false);
 
-  const send = () => {
+  const send = async () => {
     if (!/^[6-9]\d{9}$/.test(phone)) {
       setError('Enter a valid 10-digit Indian mobile');
       return;
@@ -33,7 +35,18 @@ export default function Login() {
       return;
     }
     setError('');
-    router.push({ pathname: '/otp', params: { phone } });
+    setLoading(true);
+    try {
+      const res = await authService.sendOtp(phone, role);
+      router.push({
+        pathname: '/otp',
+        params: { phone, devOtp: res.dev_otp || '' },
+      });
+    } catch (e: any) {
+      setError(e?.message || 'Failed to send OTP. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -87,7 +100,7 @@ export default function Login() {
 
         <View style={{ flex: 1 }} />
 
-        <GradientButton title="Send OTP" onPress={send} testID="login-send-otp" />
+        <GradientButton title="Send OTP" onPress={send} loading={loading} testID="login-send-otp" />
         <TouchableOpacity
           onPress={() => router.push('/register')}
           style={{ alignSelf: 'center', marginTop: 16 }}

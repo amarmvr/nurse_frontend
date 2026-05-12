@@ -1,9 +1,24 @@
-import { Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
+import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { useStore } from '../store';
+import { registerAuthFailureHandler } from '../lib/api';
 
 export default function RootLayout() {
+  const router = useRouter();
+  const bootstrapSession = useStore((s) => s.bootstrapSession);
+
+  useEffect(() => {
+    // Restore session from secure storage on app launch
+    bootstrapSession();
+    // Wire global 401-after-refresh-fail handler to redirect to login
+    registerAuthFailureHandler(() => {
+      router.replace('/role-select');
+    });
+  }, [bootstrapSession, router]);
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>

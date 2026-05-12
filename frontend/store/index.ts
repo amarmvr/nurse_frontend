@@ -237,9 +237,12 @@ interface AppState {
   // auth
   user: User | null;
   role: Role;
+  authBootstrapping: boolean;
   setRole: (role: Role) => void;
   login: (phone: string, name?: string) => void;
-  logout: () => void;
+  setUserFromBackend: (u: { id: string; phone_e164: string; full_name?: string | null; email?: string | null; role: string; avatar_url?: string | null }) => void;
+  bootstrapSession: () => Promise<void>;
+  logout: () => Promise<void>;
 
   // family
   bookings: Booking[];
@@ -301,6 +304,7 @@ interface AppState {
 export const useStore = create<AppState>((set, get) => ({
   user: null,
   role: 'family',
+  authBootstrapping: true,
   setRole: (role) => set({ role }),
   login: (phone, name) =>
     set({
@@ -315,7 +319,47 @@ export const useStore = create<AppState>((set, get) => ({
           'https://images.unsplash.com/photo-1633332755192-727a05c4013d?auto=format&fit=crop&w=200&q=80',
       },
     }),
-  logout: () => set({ user: null }),
+  setUserFromBackend: (u) => {
+    const fRole: Role = u.role === 'worker' ? 'nurse' : 'family';
+    set({
+      role: fRole,
+      user: {
+        id: u.id,
+        name: u.full_name || (fRole === 'nurse' ? 'Nurse Partner' : 'Family Member'),
+        phone: u.phone_e164,
+        email: u.email || '',
+        role: fRole,
+        abhaId: '',
+        avatar:
+          u.avatar_url ||
+          (fRole === 'nurse'
+            ? 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=200&q=80'
+            : 'https://images.unsplash.com/photo-1633332755192-727a05c4013d?auto=format&fit=crop&w=200&q=80'),
+      },
+    });
+  },
+  bootstrapSession: async () => {
+    try {
+      const { authService } = await import('../services/auth.service');
+      const u = await authService.restoreSession();
+      if (u) {
+        get().setUserFromBackend(u as any);
+      }
+    } catch {
+      // Silent fallback to logged-out
+    } finally {
+      set({ authBootstrapping: false });
+    }
+  },
+  logout: async () => {
+    try {
+      const { authService } = await import('../services/auth.service');
+      await authService.logout();
+    } catch {
+      // ignore network/refresh failures - we clear locally
+    }
+    set({ user: null });
+  },
 
   bookings: seedFamilyBookings(),
   draftBooking: null,

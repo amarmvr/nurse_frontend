@@ -14,14 +14,16 @@ import { OTPInput } from '../components/OTPInput';
 import { GradientButton } from '../components/GradientButton';
 import { Colors, Spacing, Typography } from '../constants/theme';
 import { useStore } from '../store';
+import { authService } from '../services/auth.service';
 
 export default function OtpScreen() {
   const router = useRouter();
-  const { phone } = useLocalSearchParams<{ phone: string }>();
+  const { phone, devOtp } = useLocalSearchParams<{ phone: string; devOtp?: string }>();
   const [otp, setOtp] = useState('');
   const [seconds, setSeconds] = useState(30);
   const [error, setError] = useState('');
-  const login = useStore((s) => s.login);
+  const [loading, setLoading] = useState(false);
+  const setUserFromBackend = useStore((s) => s.setUserFromBackend);
   const role = useStore((s) => s.role);
 
   useEffect(() => {
@@ -30,14 +32,32 @@ export default function OtpScreen() {
     return () => clearTimeout(t);
   }, [seconds]);
 
-  const verify = () => {
-    if (otp.length !== 4) {
-      setError('Please enter the 4-digit OTP');
+  const verify = async () => {
+    if (otp.length < 4) {
+      setError('Please enter the OTP');
       return;
     }
     setError('');
-    login(phone || '9999999999');
-    router.replace(role === 'family' ? '/(family)/dashboard' : '/(nurse)/dashboard');
+    setLoading(true);
+    try {
+      const res = await authService.verifyOtp(phone || '9999999999', otp, role);
+      setUserFromBackend(res.user);
+      router.replace(role === 'family' ? '/(family)/dashboard' : '/(nurse)/dashboard');
+    } catch (e: any) {
+      setError(e?.message || 'Invalid OTP. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const resend = async () => {
+    setError('');
+    try {
+      await authService.sendOtp(phone || '9999999999', role);
+      setSeconds(30);
+    } catch (e: any) {
+      setError(e?.message || 'Could not resend OTP');
+    }
   };
 
   return (
@@ -54,9 +74,13 @@ export default function OtpScreen() {
         </Text>
 
         <View style={{ marginTop: 40 }}>
-          <OTPInput value={otp} onChange={setOtp} length={4} />
+          <OTPInput value={otp} onChange={setOtp} length={6} />
           {error ? <Text style={styles.err}>{error}</Text> : null}
-          <Text style={styles.hint}>Use 1234 for demo</Text>
+          {devOtp ? (
+            <Text style={styles.hint}>Dev OTP: {devOtp}</Text>
+          ) : (
+            <Text style={styles.hint}>Use 123456 for demo</Text>
+          )}
         </View>
 
         <View style={styles.resendRow}>
@@ -64,14 +88,14 @@ export default function OtpScreen() {
           {seconds > 0 ? (
             <Text style={styles.timer}>Resend in {seconds}s</Text>
           ) : (
-            <TouchableOpacity onPress={() => setSeconds(30)} testID="otp-resend">
+            <TouchableOpacity onPress={resend} testID="otp-resend">
               <Text style={[styles.timer, { color: Colors.primary }]}>Resend</Text>
             </TouchableOpacity>
           )}
         </View>
 
         <View style={{ flex: 1 }} />
-        <GradientButton title="Verify & Continue" onPress={verify} testID="otp-verify" />
+        <GradientButton title="Verify & Continue" onPress={verify} loading={loading} testID="otp-verify" />
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
