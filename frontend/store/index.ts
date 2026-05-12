@@ -251,6 +251,27 @@ interface AppState {
   addBooking: (b: Booking) => void;
   updateBookingStatus: (id: string, status: VisitStatus) => void;
 
+  // Phase 2: backend-driven family data
+  nurses: import('../types').Nurse[];
+  services: import('../services/mappers').BackendService[];
+  patients: import('../services/users.service').PatientOut[];
+  familyMembers: import('../services/users.service').FamilyMemberOut[];
+  loadingNurses: boolean;
+  loadingBookings: boolean;
+  loadingNotifications: boolean;
+  loadingServices: boolean;
+  apiError: string | null;
+  bootstrapFamily: () => Promise<void>;
+  loadServices: () => Promise<void>;
+  searchNurses: (params?: import('../services/workers.service').WorkerSearchParams) => Promise<void>;
+  refreshBookings: () => Promise<void>;
+  refreshNotifications: () => Promise<void>;
+  loadPatients: () => Promise<void>;
+  loadFamilyMembers: () => Promise<void>;
+  createBookingAPI: (payload: import('../services/bookings.service').BookingCreatePayload) => Promise<Booking>;
+  cancelBookingAPI: (id: string, reason: string) => Promise<void>;
+  setApiError: (msg: string | null) => void;
+
   // nurse
   assignments: Booking[];
   newRequests: Booking[];
@@ -344,6 +365,10 @@ export const useStore = create<AppState>((set, get) => ({
       const u = await authService.restoreSession();
       if (u) {
         get().setUserFromBackend(u as any);
+        // Hydrate family data if family role
+        if (get().role === 'family') {
+          get().bootstrapFamily().catch(() => {});
+        }
       }
     } catch {
       // Silent fallback to logged-out
@@ -372,6 +397,139 @@ export const useStore = create<AppState>((set, get) => ({
         bk.id === id ? { ...bk, status } : bk
       ),
     }),
+
+  // ===== Phase 2: Backend-driven state slice =====
+  nurses: NURSES,
+  services: [],
+  patients: [],
+  familyMembers: [],
+  loadingNurses: false,
+  loadingBookings: false,
+  loadingNotifications: false,
+  loadingServices: false,
+  apiError: null,
+  setApiError: (msg) => set({ apiError: msg }),
+
+  loadServices: async () => {
+    set({ loadingServices: true });
+    try {
+      const { catalogService } = await import('../services');
+      const list = await catalogService.listServices();
+      set({ services: list });
+    } catch (e: any) {
+      set({ apiError: e?.message || 'Failed to load services' });
+    } finally {
+      set({ loadingServices: false });
+    }
+  },
+
+  searchNurses: async (params) => {
+    set({ loadingNurses: true });
+    try {
+      const { workersService, mapWorker } = await import('../services');
+      const list = await workersService.search(params || {});
+      const mapped = list.map(mapWorker as any);
+      // Keep existing rich mock data merged for richer UI fallback if backend list is short
+      if (mapped.length > 0) {
+        set({ nurses: mapped });
+      }
+    } catch (e: any) {
+      // Don't wipe existing nurses on failure – keep cached/mocks
+      set({ apiError: e?.message || null });
+    } finally {
+      set({ loadingNurses: false });
+    }
+  },
+
+  refreshBookings: async () => {
+    set({ loadingBookings: true });
+    try {
+      const { bookingsService, mapBooking } = await import('../services');
+      const list = await bookingsService.listConsumer();
+      const services = get().services;
+      const titleFor = (sid: string | null) => services.find((s) => s.id === sid)?.name || 'Home Nursing Visit';
+      const mapped = list.map((b: any) => mapBooking(b, (sid) => titleFor(sid)));
+      // Merge: real bookings first, fall back to mock for empty state demo
+      if (mapped.length > 0) {
+        set({ bookings: mapped });
+      }
+    } catch (e: any) {
+      set({ apiError: e?.message || null });
+    } finally {
+      set({ loadingBookings: false });
+    }
+  },
+
+  refreshNotifications: async () => {
+    set({ loadingNotifications: true });
+    try {
+      const { notificationsService, mapNotification } = await import('../services');
+      const list = await notificationsService.list();
+      const mapped = list.map(mapNotification);
+      // Merge with existing seeded notifications so demo data remains
+      set((s) => ({
+        notifications: [
+          ...mapped,
+          ...s.notifications.filter((n) => !mapped.find((m: any) => m.id === n.id)),
+        ],
+      }));
+    } catch (e: any) {
+      set({ apiError: e?.message || null });
+    } finally {
+      set({ loadingNotifications: false });
+    }
+  },
+
+  loadPatients: async () => {
+    try {
+      const { usersService } = await import('../services');
+      const list = await usersService.listPatients();
+      set({ patients: list });
+    } catch (e: any) {
+      set({ apiError: e?.message || null });
+    }
+  },
+
+  loadFamilyMembers: async () => {
+    try {
+      const { usersService } = await import('../services');
+      const list = await usersService.listFamilyMembers();
+      set({ familyMembers: list });
+    } catch (e: any) {
+      set({ apiError: e?.message || null });
+    }
+  },
+
+  createBookingAPI: async (payload) => {
+    const { bookingsService, mapBooking } = await import('../services');
+    const created = await bookingsService.create(payload);
+    const services = get().services;
+    const titleFor = (sid: string | null) => services.find((s) => s.id === sid)?.name || 'Home Nursing Visit';
+    const mapped = mapBooking(created as any, titleFor);
+    set({ bookings: [mapped, ...get().bookings.filter((b) => b.id !== mapped.id)] });
+    return mapped;
+  },
+
+  cancelBookingAPI: async (id, reason) => {
+    const { bookingsService } = await import('../services');
+    await bookingsService.cancel(id, reason);
+    set({
+      bookings: get().bookings.map((b) => (b.id === id ? { ...b, status: 'cancelled' } : b)),
+    });
+  },
+
+  bootstrapFamily: async () => {
+    // Fire all family-side loaders in parallel
+    await Promise.allSettled([
+      get().loadServices(),
+      get().searchNurses(),
+      get().refreshBookings(),
+      get().refreshNotifications(),
+      get().loadPatients(),
+      get().loadFamilyMembers(),
+    ]);
+  },
+  // ===== END Phase 2 slice =====
 
   assignments: seedNurseAssignments(),
   newRequests: seedNurseRequests(),
@@ -431,14 +589,24 @@ export const useStore = create<AppState>((set, get) => ({
     }),
 
   notifications: NOTIFICATIONS,
-  markNotificationRead: (id) =>
+  markNotificationRead: (id) => {
+    // Optimistic update
     set({
       notifications: get().notifications.map((n) =>
         n.id === id ? { ...n, read: true } : n
       ),
-    }),
-  markAllRead: () =>
-    set({ notifications: get().notifications.map((n) => ({ ...n, read: true })) }),
+    });
+    // Fire-and-forget backend sync (silent on failure since UI already updated)
+    import('../services').then(({ notificationsService }) => {
+      notificationsService.markRead(id).catch(() => {});
+    });
+  },
+  markAllRead: () => {
+    set({ notifications: get().notifications.map((n) => ({ ...n, read: true })) });
+    import('../services').then(({ notificationsService }) => {
+      notificationsService.markAllRead().catch(() => {});
+    });
+  },
 
   kit: KIT_ITEMS,
   toggleKit: (id) =>

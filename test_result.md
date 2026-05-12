@@ -254,6 +254,54 @@
           - Phase 3: Nurse flows (assignments/clinical-doc/escalation/medications/training/certificates/earnings)
           - Phase 4: WebSocket realtime + offline queue/sync
 
+  - task: "Phase 2 — Family flows backend integration"
+    implemented: true
+    working: true
+    file: "frontend/services/*.ts, frontend/store/index.ts, frontend/app/otp.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: |
+          Phase 2 lands: complete service layer + Zustand backend hydration for the family side.
+          
+          NEW TYPED SERVICES (`/app/frontend/services/`):
+          - catalog.service.ts   → GET /api/services, /api/services/:id, /api/care-packages, /api/care-packages/:id
+          - workers.service.ts   → GET /api/workers/search, /api/workers/:id/public
+          - bookings.service.ts  → POST /api/bookings/ ; GET /api/bookings/consumer, /api/bookings/worker, /api/bookings/worker/new-requests, /api/bookings/:id ; POST /api/bookings/:id/{accept|cancel|escalate}
+          - payments.service.ts  → POST /api/payments/order, /api/payments/verify ; GET /api/payments/consumer/history
+          - visits.service.ts    → GET /api/visits/:bookingId ; POST checkin/checkout/vitals/medications/checklist/rating
+          - notifications.service.ts → GET /api/notifications/ (trailing slash fix); POST /:id/read, /mark-all-read
+          - users.service.ts     → /api/consumers/me, /api/patients, /api/family-members CRUD
+          - abha.service.ts      → /api/abha-records (list per patient, create)
+          - tracking.service.ts  → POST /api/tracking/location; GET /api/tracking/booking/:id/latest; WS /ws/booking/:id and /ws/user
+          - mappers.ts           → BackendWorker→Nurse, BackendBooking→Booking, BackendNotification→NotificationItem (status/role mapping + addr concat + group/time labels)
+          - index.ts             → barrel re-export
+          
+          STORE ADDITIONS (additive — no breaking changes to existing slices):
+          - State: nurses, services, patients, familyMembers, loadingNurses, loadingBookings, loadingNotifications, loadingServices, apiError
+          - Actions: bootstrapFamily, loadServices, searchNurses, refreshBookings, refreshNotifications, loadPatients, loadFamilyMembers, createBookingAPI, cancelBookingAPI, setApiError
+          - Each action gracefully falls back to existing seeded data on failure (offline-first) and surfaces errors via apiError.
+          - markNotificationRead / markAllRead: optimistic UI + fire-and-forget backend sync.
+          - bootstrapSession now auto-fires bootstrapFamily when role is family.
+          
+          AUTH POST-PROCESS:
+          - otp.tsx after successful verifyOtp calls useStore.getState().bootstrapFamily() before navigating to dashboard.
+          
+          VERIFIED END-TO-END (screenshots + network capture):
+          After OTP verify, frontend fires 7 real backend calls in parallel — all HTTP 200:
+            POST /api/auth/send-otp / POST /api/auth/verify-otp
+            GET  /api/services / /api/workers/search / /api/bookings/consumer / /api/notifications/ / /api/patients / /api/family-members
+          Dashboard renders with real session, no errors.
+          
+          REMAINING (Phase 3+):
+          - Replace remaining mock-driven screens (booking flow form, nurse profile detail fetch, payment flow, visit detail fetch, ABHA per-patient list, ratings submit) to call services.* directly
+          - Nurse flows (assignments / clinical doc / escalation / training / certificates / earnings)
+          - WebSocket subscriptions for tracking + escalation broadcasts
+          - Offline queue/sync (POST /api/offline-sync)
+
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================

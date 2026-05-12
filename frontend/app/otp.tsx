@@ -42,6 +42,10 @@ export default function OtpScreen() {
     try {
       const res = await authService.verifyOtp(phone || '9999999999', otp, role);
       setUserFromBackend(res.user);
+      // Kick off family/nurse data hydration in parallel (non-blocking)
+      if (role === 'family') {
+        useStore.getState().bootstrapFamily().catch(() => {});
+      }
       router.replace(role === 'family' ? '/(family)/dashboard' : '/(nurse)/dashboard');
     } catch (e: any) {
       setError(e?.message || 'Invalid OTP. Please try again.');
